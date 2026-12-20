@@ -251,8 +251,21 @@ else{
     }
     render();
   };
-  rec.onerror=e=>$('st').textContent='ত্রুটি: '+e.error;
+  // ধাপে ধাপে স্ট্যাটাস: কোথায় আটকাচ্ছে বোঝার জন্য
+  const HINT={'network':'কথা চেনার সার্ভারে পৌঁছানো যাচ্ছে না। ইন্টারনেট আছে? Brave/অন্য ব্রাউজারে এটা চলে না, Chrome নাও।',
+    'not-allowed':'মাইক পারমিশন বন্ধ। ঠিকানার পাশের 🔒 চেপে Microphone: Allow করো।',
+    'service-not-allowed':'এই ব্রাউজারে কথা চেনা বন্ধ। Chrome নাও।','audio-capture':'মাইক পাওয়া যাচ্ছে না। অন্য অ্যাপ মাইক ধরে আছে?',
+    'language-not-supported':'এই ভাষা সাপোর্ট নেই।','no-speech':'কিছু শুনতে পাইনি, আবার বলো…'};
+  rec.onstart=()=>$('st').textContent='১/৩ মাইক চালু… বলো';
+  rec.onaudiostart=()=>$('st').textContent='২/৩ আওয়াজ ধরছি… বলো';
+  rec.onspeechstart=()=>$('st').textContent='৩/৩ কথা শুনতে পাচ্ছি ✅';
+  rec.onerror=e=>{
+    $('st').textContent='ত্রুটি ('+e.error+'): '+(HINT[e.error]||'');
+    if(['not-allowed','service-not-allowed','audio-capture','network','language-not-supported'].includes(e.error)){
+      on=false;$('mic').classList.remove('on');$('mic').textContent='🎤 শুরু করো';stopAudio()} // অসীম লুপ বন্ধ
+  };
   rec.onend=()=>{if(on)rec.start()};
+  if(navigator.brave)$('st').textContent='⚠️ Brave-এ কথা চেনা কাজ করে না। Chrome-এ খোলো।';
 }
 $('mic').onclick=async()=>{
   if(!rec)return;
