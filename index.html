@@ -61,7 +61,7 @@ body::after{width:560px;height:560px;right:-140px;bottom:-140px;background:radia
 @media(prefers-color-scheme:dark){.glass{box-shadow:var(--shadow),inset 0 1px 0 rgb(255 255 255 / .08)}}
 
 /* হেডার */
-header{display:flex;align-items:center;gap:14px;padding:6px 6px 2px}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:6px 6px 2px}
 .logo{
   flex:none;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;
   font:800 22px var(--font-display);color:#fff;
@@ -72,8 +72,7 @@ h1{margin:0;font:800 clamp(22px,4.5vw,30px)/1.15 var(--font-display);letter-spac
 header p{margin:2px 0 0;color:var(--muted);font-size:15px}
 
 /* টুলবার */
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px}
-.bar .grow{flex:1}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px}
 
 /* বাটন — Apple-এর মতো গোল "পিল", চাপলে স্প্রিং */
 button{
@@ -108,7 +107,7 @@ button[hidden]{display:none}
 #signin{background:linear-gradient(160deg,#ffe066,var(--warn));color:#3a2a00;border-color:rgb(255 255 255 / .5)}
 
 /* স্ট্যাটাস পিল */
-.status{display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:15px;color:var(--muted);border-radius:999px;width:fit-content;max-width:100%}
+.status{display:flex;align-items:center;justify-content:center;text-align:center;margin:0 auto;gap:10px;padding:10px 16px;font-size:15px;color:var(--muted);border-radius:999px;width:fit-content;max-width:100%}
 .status::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}
 .status.bad{color:var(--bad);font-weight:600}
 .status.bad::before{background:var(--bad);box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 25%,transparent)}
@@ -116,12 +115,12 @@ button[hidden]{display:none}
 /* দুই প্যানেল */
 .panes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:720px){.panes{grid-template-columns:1fr}}
-.pane{padding:18px 18px 14px;display:grid;gap:10px}
-.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pane-head b{font:700 15px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pane{padding:18px 18px 14px;display:grid;grid-template-rows:auto 1fr;gap:10px;text-align:center}
+.pane-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.pane-head b{display:block;line-height:26px;font:700 15px/26px var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .pane-head button{padding:7px 14px;font-size:14px}
 textarea{
-  width:100%;min-height:190px;resize:vertical;font:500 19px/1.65 var(--font);color:var(--text);
+  text-align:center;width:100%;min-height:190px;resize:vertical;font:500 19px/1.65 var(--font);color:var(--text);
   padding:14px 16px;border-radius:var(--radius-sm);
   background:color-mix(in srgb,var(--glass-strong) 70%,transparent);
   border:1px solid var(--line);box-shadow:inset 0 2px 6px rgb(20 30 70 / .06);
@@ -131,9 +130,9 @@ textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px colo
 #en{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:18px}
 
 /* নিজের শব্দ যোগ */
-.dict{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px}
+.dict{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px 16px}
 .dict input{
-  flex:1;min-width:200px;font:500 16px var(--font);color:var(--text);padding:11px 16px;border-radius:999px;
+  text-align:center;flex:1;min-width:200px;font:500 16px var(--font);color:var(--text);padding:11px 16px;border-radius:999px;
   background:color-mix(in srgb,var(--glass-strong) 70%,transparent);border:1px solid var(--line);box-shadow:inset 0 2px 5px rgb(20 30 70 / .06);
 }
 .dict input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
@@ -171,12 +170,11 @@ textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px colo
   </header>
 
   <section class="glass bar">
-    <button id="mic" class="tip-l" data-tip="মাইক চালু করে বাংলা কথা শোনা শুরু করে। আবার চাপলে থামে।">🎤 শুরু করো</button>
+    <button id="mic" data-tip="মাইক চালু করে বাংলা কথা শোনা শুরু করে। আবার চাপলে থামে।">🎤 শুরু করো</button>
     <button id="lang" data-tip="বাংলা আর ইংরেজি মোড বদলায়। পুরো ইংরেজি বাক্য বলতে English মোড নাও, শেষে আবার বাংলা।">🌐 বাংলা মোড</button>
     <button id="smart" data-tip="Claude (Haiku) পুরো লেখা পড়ে ইংরেজি শব্দ সঠিক বানানে বসিয়ে ভালো Banglish বানায়। শুধু লোকাল সার্ভারে চলে।">🧠 ইংরেজি ঠিক করো</button>
-    <span class="grow"></span>
-    <button id="clear" class="tip-r" data-tip="দুই বক্সের সব লেখা মুছে নতুন করে শুরু করে।">মুছো</button>
-    <button id="signin" class="tip-r" hidden data-tip="Claude বোতাম না চললে এই লেখাটা কপি করে Claude Code-এ পেস্ট করো, সে সাইন-ইন ঠিক করে দেবে।">🔑 চলছে না? Claude-কে বলার লেখা কপি</button>
+        <button id="clear" data-tip="দুই বক্সের সব লেখা মুছে নতুন করে শুরু করে।">মুছো</button>
+    <button id="signin" hidden data-tip="Claude বোতাম না চললে এই লেখাটা কপি করে Claude Code-এ পেস্ট করো, সে সাইন-ইন ঠিক করে দেবে।">🔑 চলছে না? Claude-কে বলার লেখা কপি</button>
   </section>
 
   <div class="glass status" id="stwrap"><span id="st">Chrome-এ খুলো। মাইক্রোফোন পারমিশন দাও।</span></div>
@@ -187,16 +185,15 @@ textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px colo
       <textarea id="bn" placeholder="এখানে তোমার বলা কথা আসবে, চাইলে নিজেও লিখতে পারো…"></textarea>
     </div>
     <div class="glass pane">
-      <div class="pane-head"><b>Banglish</b>
-        <button id="copy" class="tip-r" data-tip="নিচের Banglish লেখাটা কপি করে, যেকোনো জায়গায় পেস্ট করতে পারবে।">কপি</button>
-      </div>
+      <div class="pane-head"><b>Banglish</b></div>
       <textarea id="en" placeholder="Banglish এখানে দেখাবে…"></textarea>
+      <button id="copy" data-tip="Banglish লেখাটা কপি করে, যেকোনো জায়গায় পেস্ট করা যাবে।" style="justify-self:center">📋 কপি</button>
     </div>
   </section>
 
   <section class="glass dict">
     <input id="dadd" placeholder="ভুল শব্দ ঠিক করতে লেখো: ক্লড=Claude" aria-label="নিজের শব্দ">
-    <button id="dbtn" class="tip-r" data-tip="ভুল আসা বাংলা শব্দের সঠিক ইংরেজি এই ব্রাউজারে মনে রাখে, পরের বার নিজে ঠিক করবে।">শব্দ যোগ</button>
+    <button id="dbtn" data-tip="ভুল আসা বাংলা শব্দের সঠিক ইংরেজি এই ব্রাউজারে মনে রাখে, পরের বার নিজে ঠিক করবে।">শব্দ যোগ</button>
     <small id="dcount"></small>
   </section>
 
