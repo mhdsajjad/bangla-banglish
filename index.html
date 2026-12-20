@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বাংলা → Banglish</title>
+<style>
+  :root{--paper:#f4ecd8;--ink:#2b2118;--red:#d62d20;--orange:#c2570a;--line:#cdbf9f;--card:#fbf6e9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:18px/1.6 "Hind Siliguri","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif}
+  main{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:30px;margin:0 0 4px;display:inline-block;transform:rotate(-1deg);
+     background:#ffd84d;padding:2px 12px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+  .sub{margin:10px 0 18px;color:#6b5b45}
+  button,select,input{font:inherit;color:var(--ink)}
+  button{padding:8px 16px;border:2px solid var(--ink);border-radius:10px;background:var(--card);
+    box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+  button:active{transform:translate(2px,2px);box-shadow:none}
+  #mic{background:#ffd84d;font-weight:700}
+  #mic.on{background:var(--red);color:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+  canvas{width:100%;height:110px;background:var(--card);border:2px solid var(--ink);border-radius:12px;display:block}
+  .box{min-height:110px;padding:10px 14px;background:var(--card);border:2px solid var(--ink);border-radius:12px;
+       word-break:break-word;margin:4px 0 16px}
+  .box span{transition:font-size .15s,color .15s}
+  label.t{font-weight:700;font-size:15px}
+  .hint{font-size:14px;color:#6b5b45}
+  .warn{font-size:14px;background:#fff1c2;border:1.5px dashed var(--ink);border-radius:8px;padding:6px 10px}
+  input[type=text],input[type=password],select{padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--card)}
+  .rw{border-top:2px dashed var(--line);margin-top:24px;padding-top:12px}
+  #st{min-height:1.6em}
+</style>
+</head>
+<body>
+<main>
+<h1>বাংলা বলো → Banglish পাও</h1>
+<p class="sub">জোরে বললে লেখা বড় আর লাল হবে 😄</p>
+
+<div class="row">
+  <button id="mic">🎤 শুরু করো</button>
+  <button id="copy">Banglish কপি</button>
+  <button id="clear">মুছো</button>
+  <label class="hint">জোরের সংবেদনশীলতা <input id="sens" type="range" min="0.5" max="1.5" step="0.05" value="1"></label>
+</div>
+<canvas id="viz" width="800" height="110"></canvas>
+<p class="hint" id="st">মাইক্রোফোন পারমিশন দাও। Chrome-এ খুলো।</p>
+
+<label class="t">বাংলা</label>
+<div class="box" id="bn"></div>
+<label class="t">Banglish</label>
+<div class="box" id="en"></div>
+<div class="row">
+  <input id="typed" type="text" placeholder="হাতে বাংলা লিখে Enter দাও…" style="flex:1;min-width:200px">
+</div>
+
+<div class="row">
+  <input id="dadd" type="text" placeholder="ভুল শব্দ ঠিক করতে: ক্লড=Claude" style="flex:1;min-width:200px">
+  <button id="dbtn">শব্দ যোগ</button>
+  <span class="hint" id="dcount"></span>
+</div>
+
+<div class="rw">
+  <h3 style="margin:0 0 6px">✨ Claude / AI দিয়ে রিরাইট</h3>
+  <div class="row">
+    <select id="style">
+      <option value="make it funny and playful, add harmless jokes">ফানি করো 😂</option>
+      <option value="smart">🧠 স্মার্ট: ইংরেজি শব্দ ঠিক করো (বাংলা+English মিশ্রণ)</option>
+      <option value="make it polite and respectful">ভদ্র করো 🙏</option>
+      <option value="fix the spelling and make the Banglish romanization clean and consistent">ঠিকঠাক বানান করো ✅</option>
+      <option value="make it sound angry and dramatic (but not abusive)">রাগী করো 😡</option>
+    </select>
+    <select id="engine">
+      <option value="claude">Claude (তোমার সাবস্ক্রিপশন, লোকালি)</option>
+      <option value="ollama">Ollama (ফ্রি, ছোট মডেল)</option>
+    </select>
+    <button id="rw">রিরাইট করো</button>
+  </div>
+  <p class="warn" id="engnote"></p>
+  <div class="box" id="out"></div>
+  <button id="copyout">রিরাইট কপি</button>
+</div>
+
+<p class="hint" style="margin-top:28px">সতর্কতা: কথা চিনতে Chrome অডিও Google-এ পাঠায়। গোপন কিছু বলো না। Banglish রূপান্তর আনুমানিক, বানান কিছু জায়গায় ভুল হবে।</p>
+</main>
+
+<script>
+// ---------- বাংলা → Banglish (আগের নিয়মই, বদলানো হয়নি) ----------
+const IV={'অ':'o','আ':'a','ই':'i','ঈ':'i','উ':'u','ঊ':'u','ঋ':'ri','এ':'e','ঐ':'oi','ও':'o','ঔ':'ou'};
+const VS={'া':'a','ি':'i','ী':'i','ু':'u','ূ':'u','ৃ':'ri','ে':'e','ৈ':'oi','ো':'o','ৌ':'ou'};
+const C={'ক':'k','খ':'kh','গ':'g','ঘ':'gh','ঙ':'ng','চ':'ch','ছ':'chh','জ':'j','ঝ':'jh','ঞ':'n','ট':'t','ঠ':'th','ড':'d','ঢ':'dh','ণ':'n','ত':'t','থ':'th','দ':'d','ধ':'dh','ন':'n','প':'p','ফ':'f','ব':'b','ভ':'bh','ম':'m','য':'j','র':'r','ল':'l','শ':'sh','ষ':'sh','স':'s','হ':'h','ড়':'r','ঢ়':'rh','য়':'y','ৎ':'t'};
+const NUKTA={'ড':'r','ঢ':'rh','য':'y'};
+const MISC={'ং':'ng','ঃ':'h','ঁ':'','।':'.'};
+const DIG='০১২৩৪৫৬৭৮৯';
+const isB=ch=>ch&&ch>='\u0980'&&ch<='\u09FF';
+
+function toBanglish(s){
+  let out='';
+  for(let i=0;i<s.length;i++){
+    let ch=s[i];
+    if(DIG.includes(ch)){out+=DIG.indexOf(ch);continue}
+    if(IV[ch]!==undefined){out+=IV[ch];continue}
+    if(MISC[ch]!==undefined){out+=MISC[ch];continue}
+    if(C[ch]!==undefined){
+      let r=C[ch];
+      if(s[i+1]==='\u09BC'&&NUKTA[ch]){r=NUKTA[ch];i++}
+      const n=s[i+1];
+      if(n==='্'){out+=r;i++}
+      else if(VS[n]!==undefined){out+=r+VS[n];i++}
+      else if(!isB(n)||n==='ং'||n==='ঃ'||n==='ঁ'){out+=r+(n&&isB(n)?'o':'')}
+      else out+=r+'o';
+      continue;
+    }
+    out+=ch;
+  }
+  return out;
+}
+console.assert(toBanglish('আমি')==='ami');
+console.assert(toBanglish('ভালো')==='bhalo');
+console.assert(toBanglish('বাংলা')==='bangla');
+console.assert(toBanglish('আমি ভালো আছি।')==='ami bhalo achhi.');
+
+// ---------- বাংলার মাঝে ইংরেজি শব্দ ফিরিয়ে আনা ----------
+// Chrome ইংরেজি শব্দ বাংলা অক্ষরে লেখে (ক্লড, আপডেট)। এই তালিকা দেখে আসল ইংরেজি বসাই।
+const BUILTIN={
+'ক্লড':'Claude','ক্লাউড':'cloud','ওপেন এআই':'OpenAI','ওপেনএআই':'OpenAI','ওপেন এ আই':'OpenAI','চ্যাটজিপিটি':'ChatGPT','চ্যাট জিপিটি':'ChatGPT','জিপিটি':'GPT','এআই':'AI','এ আই':'AI','জেমিনি':'Gemini','গুগল':'Google','গুগলে':'Google-e',
+'আপডেট':'update','আপগ্রেড':'upgrade','ডাউনলোড':'download','আপলোড':'upload','ইনস্টল':'install','ইন্সটল':'install','আনইনস্টল':'uninstall','সফটওয়্যার':'software','সফটওয়ার':'software','অ্যাপ':'app','এ্যাপ':'app','অ্যাপস':'apps','ওয়েবসাইট':'website','ওয়েব':'web','ফোন':'phone','মোবাইল':'mobile','কম্পিউটার':'computer','ল্যাপটপ':'laptop','পিসি':'PC','ইন্টারনেট':'internet','ওয়াইফাই':'WiFi','ওয়াই ফাই':'WiFi',
+'ফেসবুক':'Facebook','ইউটিউব':'YouTube','হোয়াটসঅ্যাপ':'WhatsApp','হোয়াটসএপ':'WhatsApp','ইনস্টাগ্রাম':'Instagram','টেলিগ্রাম':'Telegram','গিটহাব':'GitHub','ক্রোম':'Chrome','ক্যানভা':'Canva','উইন্ডোজ':'Windows','এক্সপো':'Expo',
+'মেসেজ':'message','ইমেইল':'email','ইমেল':'email','অফিস':'office','মিটিং':'meeting','প্রজেক্ট':'project','কোড':'code','কোডিং':'coding','ডিজাইন':'design','ভিডিও':'video','অডিও':'audio','ফাইল':'file','ফোল্ডার':'folder','পাসওয়ার্ড':'password','লগইন':'login','সেটিংস':'settings','সেটিং':'setting','অ্যাকাউন্ট':'account','একাউন্ট':'account',
+'ফ্রি':'free','প্রিমিয়াম':'premium','সাবস্ক্রিপশন':'subscription','ডলার':'dollar','ওকে':'ok','ঠিক আছে':'thik achhe','হ্যালো':'hello','থ্যাঙ্ক ইউ':'thank you','প্লিজ':'please','সরি':'sorry','কপি':'copy','পেস্ট':'paste','টাইপ':'type','ডিলিট':'delete','সেভ':'save','রিস্টার্ট':'restart','ব্রাউজার':'browser','ফিচার':'feature','বাগ':'bug','সার্ভার':'server','ডেটা':'data','ডাটা':'data','মডেল':'model','প্রম্পট':'prompt','এজেন্ট':'agent','টোকেন':'token','পাইথন':'Python','জাভাস্ক্রিপ্ট':'JavaScript',
+'এক্সপেরিয়েন্স':'experience','স্মুথ':'smooth','ভিজুয়ালাইজেশন':'visualization','রিরাইট':'rewrite','সেশন':'session','ভয়েস':'voice','টাইপিং':'typing','কিবোর্ড':'keyboard','মাইক':'mic','মাইক্রোফোন':'microphone','স্ক্রিন':'screen','অনলাইন':'online','অফলাইন':'offline','লাইভ':'live','লিংক':'link','সাইট':'site','পেজ':'page','বাটন':'button','ক্লিক':'click','ট্রাই':'try','চেক':'check','ফিক্স':'fix','টেস্ট':'test','রান':'run','স্টার্ট':'start','স্টপ':'stop','সফটওয়্যারটা':'softwareta','ফানি':'funny','ইউজ':'use','ইউজার':'user','ইউজড':'used','ভাইরাল':'viral','এডিট':'edit','শেয়ার':'share','লাইক':'like','কমেন্ট':'comment','রেডি':'ready','প্ল্যান':'plan','আইডিয়া':'idea','টাইম':'time','প্রবলেম':'problem','সলিউশন':'solution','ভার্সন':'version','পোস্ট':'post','ক্যাপশন':'caption','মার্কেটিং':'marketing','ডিজিটাল':'digital'};
+// বাংলা বিভক্তি/প্রত্যয় (ক্লডকে → Claude-ke)। বড় আগে।
+const SUF=['গুলো','গুলি','টা','টি','কে','ের','তে','র','ে','ও','ই'];
+const norm=w=>w.normalize('NFC').replace(/[।,?!.]+$/,'');
+function userDict(){try{return JSON.parse(localStorage.getItem('udict')||'{}')}catch(e){return {}}}
+function lookup(d,k){
+  if(d[k])return d[k];
+  for(const s of SUF)if(k.endsWith(s)&&d[k.slice(0,-s.length)])return d[k.slice(0,-s.length)]+'-'+toBanglish(s);
+  return null;
+}
+// words [{w,r}] → [{bn,en,r}]; ২-৩ শব্দের জোড়া (ওপেন এআই) আগে মেলাই
+function fixEnglish(words){
+  const d={...BUILTIN,...userDict()},out=[];let i=0;
+  while(i<words.length){
+    let hit=false;
+    for(let L=Math.min(3,words.length-i);L>=1&&!hit;L--){
+      const sl=words.slice(i,i+L),en=lookup(d,sl.map(x=>norm(x.w)).join(' '));
+      if(en){out.push({bn:sl.map(x=>x.w).join(' '),en,r:Math.max(...sl.map(x=>x.r))});i+=L;hit=true}
+    }
+    if(!hit){out.push({bn:words[i].w,en:toBanglish(words[i].w),r:words[i].r});i++}
+  }
+  return out;
+}
+console.assert(fixEnglish([{w:'ওপেন',r:1},{w:'এআই',r:1}])[0].en==='OpenAI');
+console.assert(fixEnglish([{w:'ক্লডকে',r:1}])[0].en==='Claude-ke');
+console.assert(fixEnglish([{w:'আপডেটটা',r:1}])[0].en==='update-ta');
+
+// ---------- আওয়াজের মাপ (Web Audio) ----------
+const $=id=>document.getElementById(id);
+let actx,analyser,micStream,td,fd;
+let noiseFloor=0.01,avgSpeech=0.05;   // নিজে নিজে শিখে নেয় তোমার স্বাভাবিক গলা
+const hist=[];                         // {t, v} শেষ ২ সেকেন্ডের আওয়াজ
+let live=0;
+
+async function startAudio(){
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=actx.createMediaStreamSource(micStream);
+  analyser=actx.createAnalyser();analyser.fftSize=1024;
+  src.connect(analyser);
+  td=new Uint8Array(analyser.fftSize);fd=new Uint8Array(analyser.frequencyBinCount);
+}
+function stopAudio(){
+  micStream&&micStream.getTracks().forEach(t=>t.stop());
+  actx&&actx.close();analyser=null;live=0;
+}
+// শেষ ~১ সেকেন্ডের সবচেয়ে জোরে আওয়াজ ÷ তোমার গড় কথা-বলার আওয়াজ
+function recentRatio(){
+  const now=performance.now();let pk=0;
+  for(const h of hist) if(now-h.t<1000&&h.v>pk)pk=h.v;
+  return pk<0.06?1:pk/avgSpeech; // খুব আস্তে হলে স্বাভাবিক ধরো
+}
+
+// ---------- ভিজুয়ালাইজেশন ----------
+const cv=$('viz'),cx=cv.getContext('2d');
+function frame(){
+  requestAnimationFrame(frame);
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(!analyser){ // মাইক বন্ধ: সমান্তরাল ডটেড লাইন
+    cx.strokeStyle='#cdbf9f';cx.setLineDash([6,6]);cx.beginPath();
+    cx.moveTo(0,cv.height/2);cx.lineTo(cv.width,cv.height/2);cx.stroke();cx.setLineDash([]);
+    return;
+  }
+  analyser.getByteTimeDomainData(td);analyser.getByteFrequencyData(fd);
+  let sum=0;for(const b of td){const x=(b-128)/128;sum+=x*x}
+  const rms=Math.sqrt(sum/td.length);
+  live=live*0.7+rms*0.3;
+  // গেট: ব্যাকগ্রাউন্ড শব্দ আলাদা রাখো, তারপর কথার গড় শেখো
+  if(rms<noiseFloor*1.5)noiseFloor=noiseFloor*0.99+rms*0.01;
+  const gate=Math.max(0.02,noiseFloor*2.5);
+  if(rms>gate)avgSpeech=avgSpeech*0.98+rms*0.02;
+  avgSpeech=Math.max(avgSpeech,0.04);
+  const now=performance.now();hist.push({t:now,v:rms});
+  while(hist.length&&now-hist[0].t>2000)hist.shift();
+  const r=recentRatio(),shout=r>=1.8/sens();
+  // বার: ফ্রিকোয়েন্সি, আয়নার মতো দুই পাশে
+  const n=40,w=cv.width/(n*2),mid=cv.width/2;
+  for(let i=0;i<n;i++){
+    const v=fd[Math.floor(i*fd.length/n/3)]/255;
+    const h=Math.max(3,v*cv.height*0.9);
+    cx.fillStyle=shout?'#d62d20':r>=1.3/sens()?'#c2570a':'#2b2118';
+    cx.fillRect(mid+i*w,(cv.height-h)/2,w-2,h);
+    cx.fillRect(mid-(i+1)*w,(cv.height-h)/2,w-2,h);
+  }
+}
+frame();
+const sens=()=>parseFloat($('sens').value);
+
+// ---------- শব্দ + জোর ----------
+let doneWords=[],curWords=[]; // {w, r}  r = জোরের অনুপাত
+function wordStyle(r){
+  const loud=r>=1.3/sens(),shout=r>=1.8/sens();
+  const size=r>1.15?1+Math.min(1,(r-1.15)*0.9):1;
+  return `font-size:${size.toFixed(2)}em;font-weight:${loud?800:400};color:${shout?'#d62d20':loud?'#c2570a':'inherit'}`;
+}
+function render(){
+  const all=fixEnglish(doneWords.concat(curWords));
+  $('bn').innerHTML=all.map(x=>`<span style="${wordStyle(x.r)}">${esc(x.bn)}</span>`).join(' ');
+  $('en').innerHTML=all.map(x=>`<span style="${wordStyle(x.r)}">${esc(x.en)}</span>`).join(' ');
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plainEn=()=>fixEnglish(doneWords.concat(curWords)).map(x=>x.en).join(' ');
+const plainBn=()=>doneWords.concat(curWords).map(x=>x.w).join(' ');
+
+// ---------- কথা চেনা ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec,on=false;
+if(!SR){$('st').textContent='এই ব্রাউজারে সাপোর্ট নেই। Chrome ব্যবহার করো।'}
+else{
+  rec=new SR();rec.lang='bn-BD';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const words=e.results[i][0].transcript.trim().split(/\s+/).filter(Boolean);
+      // নতুন শব্দ এলে এই মুহূর্তের জোর ধরে রাখো; আগের শব্দের জোর বদলায় না
+      for(let k=0;k<words.length;k++){
+        if(curWords[k])curWords[k].w=words[k];
+        else curWords.push({w:words[k],r:recentRatio()});
+      }
+      curWords.length=Math.min(curWords.length,words.length);
+      if(e.results[i].isFinal){doneWords=doneWords.concat(curWords);curWords=[]}
+    }
+    render();
+  };
+  rec.onerror=e=>$('st').textContent='ত্রুটি: '+e.error;
+  rec.onend=()=>{if(on)rec.start()};
+}
+$('mic').onclick=async()=>{
+  if(!rec)return;
+  on=!on;
+  $('mic').classList.toggle('on',on);
+  $('mic').textContent=on?'⏹ থামাও':'🎤 শুরু করো';
+  if(on){
+    try{await startAudio()}catch(err){$('st').textContent='মাইক পাওয়া যায়নি: '+err.message;on=false;$('mic').classList.remove('on');return}
+    rec.start();$('st').textContent='শুনছি… বাংলায় বলো, জোরে বললে লেখা বড় হবে';
+  }else{rec.stop();stopAudio();$('st').textContent='থেমেছে'}
+};
+$('copy').onclick=()=>navigator.clipboard.writeText(plainEn()).then(()=>$('st').textContent='কপি হয়েছে');
+$('clear').onclick=()=>{doneWords=[];curWords=[];render();$('out').textContent=''};
+$('typed').onkeydown=e=>{ // হাতে লিখলেও রূপান্তর হবে
+  if(e.key!=='Enter')return;
+  e.target.value.trim().split(/\s+/).filter(Boolean).forEach(w=>doneWords.push({w,r:1}));
+  e.target.value='';render();
+};
+$('sens').oninput=render;
+// নিজের শব্দ-তালিকা: "ক্লড=Claude" লিখে যোগ করো, ব্রাউজারে মনে থাকবে
+const dcount=()=>$('dcount').textContent=Object.keys(userDict()).length+' টা নিজের শব্দ';
+$('dbtn').onclick=()=>{
+  const [k,v]=$('dadd').value.split('=').map(s=>s&&s.trim());
+  if(!k||!v){$('st').textContent='এভাবে লেখো: ক্লড=Claude';return}
+  localStorage.setItem('udict',JSON.stringify({...userDict(),[norm(k)]:v}));
+  $('dadd').value='';dcount();render();$('st').textContent='শব্দ যোগ হয়েছে';
+};
+dcount();
+
+// ---------- রিরাইট (Ollama ফ্রি / Claude API) ----------
+const SYS=style=>`You rewrite Banglish (Bengali written in Roman/English letters). Task: ${style}. Keep the same meaning. Reply with ONLY the rewritten Banglish text in Roman letters. No explanation, no Bengali script, no quotes.`;
+const TEASE="You are a witty friend. The user gives a sentence in Banglish (Bengali in Roman letters). First understand it. Then write ONE short funny teasing reply in simple ENGLISH (max 15 words), with an exaggeration. Output only the reply.";
+function engUI(){
+  $('engnote').textContent=$('engine').value==='claude'
+   ?'Claude: তোমার পিসির Claude Code দিয়ে চলে, তোমার সাবস্ক্রিপশনের ভেতরেই। আলাদা API/টাকা নেই। লেখাটা Anthropic-এ যায়। start.bat দিয়ে খুলতে হবে।'
+   :'Ollama: ফ্রি, লেখা পিসির বাইরে যায় না। Ollama চালু থাকতে হবে (gemma3:4b)। ছোট মডেল: Banglish-এ ফানি লিখতে পারে না, তাই "ফানি" দিলে ইংরেজিতে মজার কমেন্ট দেয়। সত্যিকারের Banglish মজার জন্য Claude নাও।';
+}
+$('engine').onchange=engUI;engUI();
+
+async function callOllama(sys,text){
+  // keep_alive: মডেল ১০ মিনিট মেমরিতে থাকে (প্রথমবার ~২৫ সেকেন্ড, পরে ~৫ সেকেন্ড)
+  const r=await fetch('http://localhost:11434/api/generate',{method:'POST',
+    body:JSON.stringify({model:'gemma3:4b',system:sys,prompt:text,stream:false,keep_alive:'10m',
+      options:{temperature:0.9,top_p:0.95,repeat_penalty:1.1,num_predict:80}})});
+  if(!r.ok)throw new Error('Ollama '+r.status+' (এই পেজ http://localhost থেকে খুলেছ তো?)');
+  return (await r.json()).response;
+}
+async function callClaude(sys,text){
+  // লোকাল server.py → তোমার পিসির Claude Code (সাবস্ক্রিপশন)
+  const r=await fetch('/rewrite',{method:'POST',body:JSON.stringify({system:sys,text})});
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.text||('Claude '+r.status));
+  return j.text;
+}
+// স্মার্ট মোড: বাংলা অক্ষরের লেখা পাঠাই, Claude ইংরেজি শব্দ/ব্র্যান্ড নিজে চিনে ঠিক বানানে বসায়
+const SMART="The input is a speech-to-text transcript of a Bangladeshi person speaking mixed Bangla and English. English words and brand/tech names (Claude, OpenAI, ChatGPT, update, upgrade, app, etc.) were wrongly written phonetically in Bengali script. Convert the whole text into natural Banglish: Bengali words in Roman letters (casual, easy spelling like 'ami', 'bhalo', 'korchi'), and every English word or name in its correct English spelling. Keep meaning and word order. Output ONLY the result, one line, no explanation.";
+// লোকাল সার্ভার ছাড়া (যেমন GitHub Pages) Claude/Ollama চলে না, তাই পরিষ্কার বার্তা
+const localOnly=()=>{if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))throw new Error('এটা লোকাল সার্ভার লাগে। Documents\\bangla-banglish\\start.bat চালিয়ে localhost:8777-এ খোলো।')};
+$('rw').onclick=async()=>{
+  const smart=$('style').value==='smart';
+  const text=(smart?plainBn():plainEn()).trim();
+  if(!text){$('st').textContent='আগে কিছু বলো বা লেখো';return}
+  $('out').textContent='ভাবছি…';
+  try{
+    localOnly();
+    const claude=$('engine').value==='claude';
+    if(smart){$('out').textContent=(await (claude?callClaude:callOllama)(SMART,text)).trim();return}
+    // ছোট মডেল Banglish-এ মজা করতে পারে না (পরীক্ষা করে দেখেছি), কিন্তু বোঝে ভালো।
+    // তাই Ollama + ফানি = মূল লেখা অক্ষত রেখে নিচে ইংরেজিতে একটা মজার কমেন্ট।
+    if(!claude&&$('style').selectedIndex===0){
+      const c=(await callOllama(TEASE,text)).trim();
+      $('out').textContent=text+'\n\n😏 '+c;return;
+    }
+    $('out').textContent=(await (claude?callClaude:callOllama)(SYS($('style').value),text)).trim();
+  }catch(err){$('out').textContent='ত্রুটি: '+err.message}
+};
+$('copyout').onclick=()=>navigator.clipboard.writeText($('out').textContent).then(()=>$('st').textContent='কপি হয়েছে');
+</script>
+</body>
+</html>
