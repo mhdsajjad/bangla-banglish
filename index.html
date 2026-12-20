@@ -126,6 +126,7 @@ else{
 }
 $('mic').onclick=()=>{
   if(!rec)return;
+  $('st').style.cssText=''; // আগের লাল সতর্কতা সরাও
   on=!on;
   $('mic').classList.toggle('on',on);
   $('mic').textContent=on?'⏹ থামাও':'🎤 শুরু করো';
@@ -144,16 +145,25 @@ $('bn').oninput=()=>{finalText=$('bn').value;$('en').value=convert(finalText)}; 
 
 // ---------- 🧠 Claude দিয়ে ইংরেজি ঠিক করা (লোকাল সার্ভার, তোমার সাবস্ক্রিপশন) ----------
 const SMART="The input is a speech-to-text transcript of a Bangladeshi person speaking mixed Bangla and English. English words and brand/tech names (Claude, OpenAI, ChatGPT, update, upgrade, app, etc.) were wrongly written phonetically in Bengali script. Convert the whole text into natural Banglish: Bengali words in Roman letters (casual easy spelling like 'ami', 'bhalo', 'korchi'), and every English word or name in its correct English spelling. Keep meaning and word order. Output ONLY the result, one line, no explanation.";
+const isLocal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const warn=m=>{$('st').textContent=m;$('st').style.cssText='color:#c00;font-weight:700;font-size:18px'};
+const info=m=>{$('st').textContent=m;$('st').style.cssText=''};
+// অনলাইন (GitHub) পেজে 🧠 চলে না, তাই শুরুতেই স্পষ্ট করে বলি
+if(!isLocal){$('smart').disabled=true;$('smart').title='শুধু লোকাল';warn('এটা অনলাইন ডেমো: 🧠 এখানে চলে না। ডেস্কটপের "Banglish" শর্টকাট চালাও।')}
 $('smart').onclick=async()=>{
   const text=$('bn').value.trim();
-  if(!text){$('st').textContent='আগে কিছু বলো';return}
-  if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){$('st').textContent='এটা start.bat দিয়ে localhost-এ খুলে চালাতে হয়';return}
-  $('st').textContent='Claude ভাবছে… (৫–২৫ সেকেন্ড)';
+  if(!text){warn('আগে বাংলা বক্সে কিছু বলো বা লেখো');return}
+  const b=$('smart');b.disabled=true;b.textContent='⏳ Claude ভাবছে…';
+  $('en').value='⏳ অপেক্ষা করো (৫–২৫ সেকেন্ড)…';info('Claude ভাবছে…');
   try{
     const r=await fetch('/rewrite',{method:'POST',body:JSON.stringify({system:SMART,text})}),j=await r.json();
     if(!r.ok)throw new Error(j.text);
-    $('en').value=j.text;$('st').textContent='হয়েছে ✅';
-  }catch(err){$('st').textContent='ত্রুটি: '+err.message}
+    $('en').value=j.text;info('হয়েছে ✅');
+  }catch(err){
+    $('en').value=convert(text); // ব্যর্থ হলে আগের সাধারণ রূপান্তরই থাকে
+    warn(/fetch/i.test(err.message)?'সার্ভারের সাথে যোগাযোগ হচ্ছে না। কালো সার্ভার উইন্ডো বন্ধ? ডেস্কটপের "Banglish" শর্টকাট আবার চালাও।':'ত্রুটি: '+err.message);
+  }
+  b.disabled=false;b.textContent='🧠 ইংরেজি ঠিক করো';
 };
 
 // ---------- নিজের শব্দ যোগ ----------

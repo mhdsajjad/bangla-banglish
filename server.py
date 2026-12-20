@@ -19,6 +19,10 @@ class H(SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=HERE, **k)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")  # আপডেটের পর পুরনো পেজ ক্যাশে থাকবে না
+        super().end_headers()
+
     def do_POST(self):
         # শুধু আমাদের নিজের পেজ থেকে আসা অনুরোধ নাও
         if self.path != "/rewrite" or self.headers.get("Origin") not in (None, f"http://localhost:{PORT}"):
