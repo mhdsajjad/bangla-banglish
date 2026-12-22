@@ -29,12 +29,12 @@ class H(SimpleHTTPRequestHandler):
             return self.send_error(403)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-            text, system = str(body["text"])[:4000], str(body["system"])[:1000]
+            text, system = str(body["text"])[:20000], str(body["system"])[:3000]
             exe = find_claude()
             if not exe:
                 raise RuntimeError("claude.exe পাওয়া যায়নি")
             r = subprocess.run(
-                [exe, "-p", "--model", "haiku", "--tools", "", "--system-prompt", system,
+                [exe, "-p", "--model", "sonnet", "--tools", "", "--system-prompt", system,
                  "--no-session-persistence", "--setting-sources", ""],
                 input=text, capture_output=True, text=True, encoding="utf-8", timeout=90)
             # stderr-এ সাইন-ইন সতর্কতা থাকে, শুধু stdout নিই
