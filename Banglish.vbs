@@ -7,7 +7,7 @@ Function Alive()
   On Error Resume Next
   Set h = CreateObject("WinHttp.WinHttpRequest.5.1")
   h.SetTimeouts 500, 500, 500, 1000
-  h.Open "GET", url, False
+  h.Open "GET", "http://127.0.0.1:8777/", False  ' localhost age IPv6 khoje, tai deri hoy
   h.Send
   Alive = (Err.Number = 0)
 End Function
