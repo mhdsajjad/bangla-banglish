@@ -29,7 +29,7 @@ class H(SimpleHTTPRequestHandler):
             return self.send_error(403)
         try:
             body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
-            text, system = str(body["text"])[:20000], str(body["system"])[:3000]
+            text, system = str(body["text"])[:20000], str(body["system"])[:8000]
             exe = find_claude()
             if not exe:
                 raise RuntimeError("claude.exe পাওয়া যায়নি")

@@ -52,24 +52,39 @@ button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 button:disabled,label:has(:disabled){opacity:.5;cursor:not-allowed}
 .primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
-#lang.en{border-color:var(--good);color:var(--good)}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+#lang.en{color:var(--good)}
 .auto{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 6px;cursor:pointer}
 .auto input{width:20px;height:20px;accent-color:var(--accent)}
 
-/* লেখার স্টাইল: একটা বাছা যায় */
-.styles{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.styles legend{float:left;font-weight:600;padding:9px 6px 0 0}
-.styles label{position:relative;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-weight:600;cursor:pointer}
+/* লেখার স্টাইল: এক সারির বাছাই-বার, বাছা অংশটা রঙিন */
+.styles{border:1px solid var(--border);margin:0 auto;padding:5px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);max-width:100%}
+.styles legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* শুধু স্ক্রিন রিডারের জন্য */
+.styles label{position:relative;display:grid;place-items:center;min-height:44px;padding:0 20px;border-radius:11px;color:var(--muted);font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .16s,color .16s}
 .styles input{position:absolute;opacity:0}
-.styles label:has(:checked){background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent)}
+@media(hover:hover){.styles label:hover{color:var(--text)}}
+.styles label:has(:checked){background:var(--accent);color:var(--on-accent)}
 .styles label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.styles:disabled label{cursor:progress}
+#addStyle{border:0;min-width:44px;padding:0;font-size:22px;line-height:1;color:var(--accent)}
+/* নিজের স্টাইল যোগ করার জানালা */
+dialog{width:min(460px,calc(100vw - 32px));border:1px solid var(--border);border-radius:var(--radius);padding:22px;background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgb(16 18 30 / .25)}
+dialog::backdrop{background:rgb(16 18 30 / .45)}
+dialog h2{margin:0 0 14px;font:700 22px/1.2 var(--display)}
+dialog form{display:grid;gap:6px}
+dialog form label{font-weight:600}
+dialog input,dialog textarea{width:100%;min-height:44px;margin-bottom:8px;border:1px solid var(--border);border-radius:10px;padding:9px 12px;background:var(--surface-2);color:var(--text);font:500 17px/1.6 var(--font)}
+dialog textarea{min-height:110px}
+.row{display:flex;gap:10px;justify-content:flex-end}
+#myStyles{list-style:none;margin:16px 0 0;padding:0}
+#myStyles li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding:6px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.styles{flex-wrap:wrap}.styles label{flex:1 0 30%;padding:0 10px}}
 
 /* দুই প্যানেল: Banglish-টাই আসল ফল, তাই চওড়া */
 .panes{display:grid;grid-template-columns:2fr 3fr;gap:18px}
 .pane{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;display:grid;grid-template-rows:auto 1fr;gap:10px}
-.pane-head{display:flex;align-items:center;justify-content:space-between;min-height:44px}
-.pane-head label{font:700 19px var(--display)}
+.pane-head{display:flex;align-items:center;gap:8px;min-height:44px}
+.pane-head label{font:700 19px var(--display);margin-right:auto}
+.quiet{background:none;border-color:transparent;color:var(--muted);padding:8px 12px} /* কম দরকারি বোতাম চোখে কম লাগুক */
 textarea{width:100%;min-height:260px;resize:vertical;border:0;border-radius:10px;padding:10px 12px;background:var(--surface-2);color:var(--text);font:500 19px/1.7 var(--font)}
 #en{font-size:21px}
 @media(max-width:760px){.panes{grid-template-columns:1fr}textarea{min-height:150px}#enPane{order:-1}}
@@ -95,31 +110,38 @@ summary small{color:var(--muted);font-weight:400}
       </button>
     </div>
     <p class="status" id="st" role="status">মাইকে চাপ দিয়ে কথা বলো</p>
-  </section>
-
-  <div class="tools">
-    <button id="lang" title="পুরো ইংরেজি বাক্য বলতে English মোড নাও">বাংলা মোড</button>
-    <button id="smart" title="Claude পুরো লেখা আবার পড়ে ইংরেজি শব্দ আর ভুল শোনা শব্দ ঠিক করে">এখনই ঠিক করো</button>
-    <label class="auto" title="প্রতিবার থামালে নতুন কথাটুকু Claude (Sonnet) ঠিক করে, তোমার সাবস্ক্রিপশনের সীমা থেকে অল্প খরচ হয়"><input type="checkbox" id="auto"> থামালে Claude নিজে ঠিক করবে</label>
-    <button id="clear">মুছো</button>
     <button id="signin" hidden>চলছে না? Claude-কে বলার লেখা কপি করো</button>
-  </div>
+  </section>
 
   <fieldset class="styles" id="styles">
     <legend>লেখার স্টাইল</legend>
     <label title="তোমার শব্দই থাকবে, শুধু বানান আর দাড়ি-কমা ঠিক হবে"><input type="radio" name="style" value="own" checked>আমার ভাষায়</label>
     <label title="পরিষ্কার, স্বাভাবিক টেক্সট"><input type="radio" name="style" value="normal">নরমাল</label>
+    <label title="গম্ভীর মুখে বলা মজার কথা"><input type="radio" name="style" value="funny">ফানি</label>
     <label title="হালকা মজা আর খুনসুটি, দরকার হলে এক লাইন যোগ হবে"><input type="radio" name="style" value="tease">টিজি</label>
     <label title="আত্মবিশ্বাসী আর আন্তরিক, এক-দুই লাইন যোগ হবে"><input type="radio" name="style" value="charisma">ক্যারিসম্যাটিক</label>
+    <button type="button" id="addStyle" aria-label="নিজের স্টাইল যোগ করো" title="নিজের স্টাইল যোগ করো">+</button>
   </fieldset>
+
+  <dialog id="styleBox" aria-labelledby="sbTitle">
+    <h2 id="sbTitle">নিজের স্টাইল</h2>
+    <form id="styleForm">
+      <label for="sName">নাম</label>
+      <input id="sName" required maxlength="20" placeholder="যেমন: বসের সাথে">
+      <label for="sHow">লেখাটা কেমন হবে?</label>
+      <textarea id="sHow" required maxlength="1500" placeholder="যেমন: ভদ্র আর ছোট, আপনি করে বলবে। নিজের পাঠানো ২-৩টা মেসেজ এখানে দিলে আরও তোমার মতো হবে।"></textarea>
+      <div class="row"><button type="button" id="sClose">বন্ধ করো</button><button class="primary">সেভ করো</button></div>
+    </form>
+    <ul id="myStyles"></ul>
+  </dialog>
 
   <section class="panes">
     <div class="pane">
-      <div class="pane-head"><label for="bn">বাংলা</label></div>
+      <div class="pane-head"><label for="bn">বাংলা</label><button id="lang" class="quiet" title="পুরো ইংরেজি বাক্য বলতে English মোড নাও">বাংলা মোড</button><button id="clear" class="quiet">মুছো</button></div>
       <textarea id="bn" placeholder="তোমার বলা কথা এখানে আসবে। নিজেও লিখতে পারো।"></textarea>
     </div>
     <div class="pane" id="enPane">
-      <div class="pane-head"><label for="en">Banglish</label><button id="copy" class="primary">কপি</button></div>
+      <div class="pane-head"><label for="en">Banglish</label><button id="smart" title="একই কথা Claude অন্যভাবে আবার লিখবে">আবার লেখো</button><button id="copy" class="primary">কপি</button></div>
       <textarea id="en" placeholder="Banglish এখানে আসবে"></textarea>
     </div>
   </section>
@@ -131,6 +153,7 @@ summary small{color:var(--muted);font-weight:400}
       <button id="dbtn">শব্দ যোগ</button>
     </div>
   </details>
+  <label class="auto" title="Claude (Sonnet) তোমার সাবস্ক্রিপশনের সীমা থেকে অল্প খরচ করে"><input type="checkbox" id="auto"> মাইক থামালে Claude নিজে ঠিক করবে</label>
   <p class="note">কথা চিনতে Chrome অডিও Google-এ পাঠায়।</p>
 </main>
 
@@ -389,17 +412,60 @@ Output only the converted text.
 STYLE of the output (it is a chat text the speaker will send to someone):
 `;
 // প্রতিটা স্টাইলের নির্দেশ; বদলাতে চাইলে শুধু এখানে বদলাও
-const FACTS=" Never invent facts, plans, promises, names, times or feelings the speaker did not express. Keep the speaker's tui/tumi/apni level and who is speaking to whom. Never use emoji.";
+const FACTS=" Never invent facts, plans, promises, names, times, objects or feelings the speaker did not express. Keep the speaker's tui/tumi/apni level and who is speaking to whom. Never use emoji.";
+// AI-মার্কা রসিকতা ঠেকানোর নিয়ম: মজা আসে গম্ভীর মুখে বলা ছোট, নির্দিষ্ট কথা থেকে
+const HUMAN=`
+HOW REAL PEOPLE DO IT:
+- Silently think of five different lines. Throw away the first ideas, they are the ones everybody would write. Use the one a real Dhaka friend would type with one thumb.
+- Understate. Say the absurd or annoying thing calmly, as if it were normal. Small true everyday detail beats a big comparison.
+- One funny thing only, at most 8 words added, then stop. Never explain it or announce it.
+- Simple spoken Bangla, lower case, no exclamation marks. Slightly unfinished is fine.
+- Banned because they sound like AI: calling someone VIP, celebrity, minister, hero or 'official' anything; Oscar, Nobel, NASA, breaking news, court case, museum, Netflix; 'X hoye gecho naki'; puns, rhymes, similes, wordplay labels, lists of three; 'seriously', 'level-er', 'golpo shunte chai'.
+- If nothing is truly funny here, a plain text is better than a forced joke.
+Tone samples from other topics, never reuse their words: 'ranna korsi. khawa jabe kina seta alada bishoy' / 'gym e bhorti hoisi. ekhon porjonto card ta khub fit' / 'she bolse 5 minute. ami goto kal theke ready'
+`;
 const STYLES={
 own:"The speaker's own words, verbatim. Keep every word including repeats and laughter, the word order and every sentence. Openers like 'accha shono', 'kire', 'bhai' stay too. Only fix spelling and misheard words, and add commas, full stops and question marks. Add nothing.",
 normal:"A clear, natural, casual text. Keep the speaker's vocabulary and message, but smooth clumsy or rambling phrasing into short sentences. Add no new sentence."+FACTS,
-tease:"Playful and lightly teasing, like texting someone you are close to. Keep the full message and most of the speaker's words, give the phrasing a witty twist, and add at most one short teasing line that follows from the message. Friendly, never insulting, sexual or mean. Example: 'tui amar call dhorli na' -> 'kire, amar call dhorli na! VIP hoye gechish naki?'"+FACTS,
-charisma:"Charismatic: confident, warm and relaxed. Keep the full message and most of the speaker's words, tighten the phrasing, and always add one or two short lines that make it more engaging and follow from the message. Never cheesy, needy, boastful or formal. Example: 'aj dekha korte parbo na, kaj ache' -> 'aj dekha hocche na, kaj ache. Tobe eta baki thaklo, ar ami baki rakhi na.'"+FACTS};
+funny:"Funny the way a quick-witted friend is in a chat, not a joke writer. Keep the full message. Get the laugh by HOW it is said: reword one part, or add one short line, so that it is a dry, straight-faced observation about something in this exact situation."+HUMAN+FACTS,
+tease:"Teasing the reader, like someone who knows them well. Keep the full message and most of the speaker's words. Poke lightly at one thing the reader did or said in this message, in at most one short line. Affectionate, never insulting, sexual or mean. If the message gives nothing to tease about, leave it plain."+HUMAN+FACTS,
+charisma:"Charismatic: confident, warm and relaxed, says less than it could. Keep the full message and most of the speaker's words, tighten the phrasing, and add one short line, two at most, that shows real interest in the reader or quiet confidence. Never cheesy, needy, boastful, formal or like a dialogue from a film."+HUMAN+FACTS};
 const style=()=>document.querySelector('[name=style]:checked').value;
 const isLocal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 $('auto').checked=isLocal&&localStorage.getItem('auto')!=='0';
-const savedStyle=document.querySelector(`[name=style][value="${localStorage.getItem('style')}"]`);
-if(savedStyle)savedStyle.checked=true; // আগেরবার বাছা স্টাইল মনে রাখি
+// ---------- নিজের বানানো স্টাইল (এই ব্রাউজারেই থাকে) ----------
+const myStyles=()=>{try{return JSON.parse(localStorage.getItem('mystyles')||'{}')}catch(e){return {}}};
+// নিজের স্টাইলের আগে my: থাকে, যাতে ওপরেরগুলোর সাথে না মেশে
+const styleRule=()=>{const k=style();return k.startsWith('my:')?
+  `Follow the speaker's own description of how this text should sound (it may include sample messages; copy their tone, not their content):\n"""${myStyles()[k.slice(3)]}"""\nKeep the full message. Sound like a real person typing on a phone, never like an AI or an ad.`+FACTS:STYLES[k]};
+function drawStyles(pick){
+  const cur=pick||style();
+  document.querySelectorAll('.mine').forEach(e=>e.remove());$('myStyles').textContent='';
+  for(const name of Object.keys(myStyles())){
+    const l=document.createElement('label'),r=document.createElement('input');
+    l.className='mine';r.type='radio';r.name='style';r.value='my:'+name;l.append(r,name);
+    $('addStyle').before(l);
+    const li=document.createElement('li'),del=document.createElement('button');
+    del.type='button';del.textContent='মুছো';del.setAttribute('aria-label',name+' মুছো');
+    del.onclick=()=>{const m=myStyles();delete m[name];localStorage.setItem('mystyles',JSON.stringify(m));drawStyles()};
+    const edit=document.createElement('button');edit.type='button';edit.className='quiet';edit.textContent=name;edit.title='বদলাতে চাপো';
+    edit.onclick=()=>{$('sName').value=name;$('sHow').value=myStyles()[name];$('sHow').focus()};
+    li.append(edit,del);$('myStyles').append(li);
+  }
+  ([...document.querySelectorAll('[name=style]')].find(r=>r.value===cur)||document.querySelector('[value=own]')).checked=true;
+  localStorage.setItem('style',style());
+}
+$('addStyle').onclick=()=>{$('styleForm').reset();$('styleBox').showModal()};
+$('sClose').onclick=()=>$('styleBox').close();
+$('styleForm').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('sName').value.trim(),how=$('sHow').value.trim();
+  if(!name||!how)return;
+  localStorage.setItem('mystyles',JSON.stringify({...myStyles(),[name]:how})); // একই নাম দিলে আগেরটা বদলায়
+  drawStyles('my:'+name);$('styleBox').close();
+  if(finalText.trim())fix(true);
+};
+drawStyles(localStorage.getItem('style'));
 $('styles').onchange=()=>{localStorage.setItem('style',style());if(finalText.trim())fix(true)}; // লেখা থাকলে সাথে সাথে নতুন স্টাইলে
 $('auto').onchange=()=>localStorage.setItem('auto',$('auto').checked?'1':'0');
 // অনলাইন (GitHub) পেজে Claude চলে না, তাই শুরুতেই স্পষ্ট করে বলি
@@ -407,15 +473,16 @@ if(!isLocal){$('smart').disabled=$('auto').disabled=$('styles').disabled=true;wa
 
 let busy=false;
 // all=true: পুরো লেখা আবার; all=false: শুধু শেষ ঠিক করার পরের নতুন কথাটুকু (টোকেন বাঁচে)
-async function fix(all){
+async function fix(all,again){ // again: আগেরটা পছন্দ হয়নি, অন্যভাবে চাই
   if(busy)return;
   const bn=finalText,oldEn=all?'':fixedEn,text=(all?bn:bn.slice(fixedBn.length)).trim();
   if(!text){if(all)warn('আগে বাংলা বক্সে কিছু বলো বা লেখো');return}
   const heard=alts.filter(a=>text.includes(a.split(' | ')[0]));
+  const prev=again&&style()!=='own'?$('en').value.trim():'';
   busy=$('smart').disabled=$('styles').disabled=true;info('Claude ঠিক করছে… (৪–১০ সেকেন্ড)');
   try{
-    const r=await fetch('/rewrite',{method:'POST',body:JSON.stringify({system:SMART+STYLES[style()],
-      text:`<transcript>${text}</transcript>`+(heard.length?`\n<heard_as>\n${heard.join('\n')}\n</heard_as>`:'')})}),j=await r.json();
+    const r=await fetch('/rewrite',{method:'POST',body:JSON.stringify({system:SMART+styleRule(),
+      text:`<transcript>${text}</transcript>`+(heard.length?`\n<heard_as>\n${heard.join('\n')}\n</heard_as>`:'')+(prev?`\n<rejected>${prev}</rejected>\nThe speaker did not like the rejected version. Write a clearly different one.`:'')})}),j=await r.json();
     if(!r.ok||!j.text)throw new Error(j.text||'খালি উত্তর');
     // তবু বাংলা হরফ থেকে গেলে নিজেদের নিয়মে Banglish করে নিই
     const en=/[\u0980-\u09FF]/.test(j.text)?convert(j.text):j.text;
@@ -433,10 +500,10 @@ async function fix(all){
   // Claude ভাবার সময় আরও কথা বলে থামালে সেটুকুও ঠিক করো
   if(!on&&$('auto').checked&&!$('st').classList.contains('bad')&&finalText!==bn&&finalText.slice(fixedBn.length).trim())fix(false);
 }
-$('smart').onclick=()=>fix(true);
+$('smart').onclick=()=>fix(true,true);
 
 // কপি করা লেখা Claude Code-এ পেস্ট করলে Claude নিজে সাইন-ইন ঠিক করে দেবে
-$('signin').onclick=()=>navigator.clipboard.writeText('আমার bangla-banglish টুলের "এখনই ঠিক করো" বোতাম চলছে না, মনে হয় Claude Code-এর সাইন-ইন শেষ। সাইন-ইন করে দাও আর বোতামটা যাচাই করো।').then(()=>info('কপি হয়েছে, এবার Claude Code-এ পেস্ট করে পাঠাও'));
+$('signin').onclick=()=>navigator.clipboard.writeText('আমার bangla-banglish টুলের "আবার লেখো" বোতাম চলছে না, মনে হয় Claude Code-এর সাইন-ইন শেষ। সাইন-ইন করে দাও আর বোতামটা যাচাই করো।').then(()=>info('কপি হয়েছে, এবার Claude Code-এ পেস্ট করে পাঠাও'));
 
 // ---------- নিজের শব্দ যোগ ----------
 const dcount=()=>$('dcount').textContent=Object.keys(userDict()).length+'টা শব্দ শেখানো আছে';
